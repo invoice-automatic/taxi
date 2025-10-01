@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useToast } from './Toast';
 
 export default function BookingForm() {
   const [formData, setFormData] = useState({
@@ -16,19 +17,72 @@ export default function BookingForm() {
     email: '',
     vehicleType: 'standard'
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showSuccess, showError } = useToast();
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+  const validate = () => {
+    const nextErrors: Record<string, string> = {};
+    if (!formData.pickup) nextErrors.pickup = 'Pickup is required';
+    if (!formData.dropoff) nextErrors.dropoff = 'Dropoff is required';
+    if (!formData.date) nextErrors.date = 'Date is required';
+    if (!formData.time) nextErrors.time = 'Time is required';
+    if (!formData.name) nextErrors.name = 'Name is required';
+    if (!formData.phone) nextErrors.phone = 'Phone is required';
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value
+    });
+    if (errors[name]) {
+      setErrors(prev => {
+        const next = { ...prev } as Record<string, string>;
+        delete next[name];
+        return next;
+      });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Handle form submission here
-    console.log('Enquiry submitted:', formData);
-    alert('Enquiry sent! We will contact you shortly.');
+    if (isSubmitting) return;
+    if (!validate()) {
+      showError('Please fix the highlighted fields.');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const res = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      showSuccess('Enquiry sent! We will contact you shortly.');
+      setFormData({
+        pickup: '',
+        dropoff: '',
+        date: '',
+        time: '',
+        flightNumber: '',
+        destination: '',
+        passengers: '1',
+        name: '',
+        phone: '',
+        email: '',
+        vehicleType: 'standard'
+      });
+      setErrors({});
+    } catch (err) {
+      showError('Sorry, something went wrong sending your enquiry. Please try again later.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -59,8 +113,9 @@ export default function BookingForm() {
                   value={formData.pickup}
                   onChange={handleChange}
                   placeholder="Enter pickup address or hotel name"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.pickup ? 'border-red-500' : 'border-gray-300'}`}
                 />
+                {errors.pickup && <p className="mt-1 text-sm text-red-600">{errors.pickup}</p>}
               </div>
 
               {/* Airport Selection */}
@@ -74,7 +129,7 @@ export default function BookingForm() {
                   required
                   value={formData.dropoff}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.dropoff ? 'border-red-500' : 'border-gray-300'}`}
                 >
                   <option value="">Select Airport</option>
                   <option value="Heathrow (LHR)">Heathrow (LHR)</option>
@@ -97,8 +152,9 @@ export default function BookingForm() {
                   required
                   value={formData.date}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.date ? 'border-red-500' : 'border-gray-300'}`}
                 />
+                {errors.date && <p className="mt-1 text-sm text-red-600">{errors.date}</p>}
               </div>
 
               {/* Flight Time */}
@@ -113,8 +169,9 @@ export default function BookingForm() {
                   required
                   value={formData.time}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.time ? 'border-red-500' : 'border-gray-300'}`}
                 />
+                {errors.time && <p className="mt-1 text-sm text-red-600">{errors.time}</p>}
               </div>
 
               {/* Flight Number */}
@@ -205,8 +262,9 @@ export default function BookingForm() {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Your full name"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.name ? 'border-red-500' : 'border-gray-300'}`}
                   />
+                  {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
                 </div>
 
                 <div>
@@ -221,8 +279,9 @@ export default function BookingForm() {
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="Your phone number"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.phone ? 'border-red-500' : 'border-gray-300'}`}
                   />
+                  {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
                 </div>
 
                 <div className="md:col-span-2">
@@ -247,8 +306,9 @@ export default function BookingForm() {
                 <button
                 type="submit"
                 className="bg-blue-600 hover:bg-blue-700 text-white px-12 py-4 rounded-lg font-semibold text-lg transition-colors shadow-lg hover:shadow-xl"
+              disabled={isSubmitting}
               >
-                Send Enquiry
+                {isSubmitting ? 'Sending…' : 'Send Enquiry'}
               </button>
             </div>
           </form>

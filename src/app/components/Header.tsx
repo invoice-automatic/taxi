@@ -7,7 +7,7 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="bg-[#E9E9E9] shadow-lg sticky top-0 z-50">
+    <header className="bg-white shadow-lg sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
@@ -16,8 +16,8 @@ export default function Header() {
               <Image
                 src="/images/header.png"
                 alt="Logo"
-                width={120}
-                height={120}
+                width={240}
+                height={240}
                 className="object-contain"
                 priority
               />
