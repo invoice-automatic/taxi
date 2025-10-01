@@ -8,6 +8,8 @@ export default function BookingForm() {
     dropoff: '',
     date: '',
     time: '',
+    flightNumber: '',
+    destination: '',
     passengers: '1',
     name: '',
     phone: '',
@@ -115,6 +117,22 @@ export default function BookingForm() {
                 />
               </div>
 
+              {/* Flight Number */}
+              <div>
+                <label htmlFor="flightNumber" className="block text-sm font-medium text-gray-700 mb-2">
+                  Flight Number
+                </label>
+                <input
+                  type="text"
+                  id="flightNumber"
+                  name="flightNumber"
+                  value={formData.flightNumber}
+                  onChange={handleChange}
+                  placeholder="e.g., BA123"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                />
+              </div>
+
               {/* Passengers */}
               <div>
                 <label htmlFor="passengers" className="block text-sm font-medium text-gray-700 mb-2">
@@ -133,6 +151,22 @@ export default function BookingForm() {
                   <option value="4">4 Passengers</option>
                   <option value="5">5+ Passengers</option>
                 </select>
+              </div>
+
+              {/* Destination */}
+              <div>
+                <label htmlFor="destination" className="block text-sm font-medium text-gray-700 mb-2">
+                  Destination
+                </label>
+                <input
+                  type="text"
+                  id="destination"
+                  name="destination"
+                  value={formData.destination}
+                  onChange={handleChange}
+                  placeholder="Enter destination address"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                />
               </div>
 
               {/* Vehicle Type */}

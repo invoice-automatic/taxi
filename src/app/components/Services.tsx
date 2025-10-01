@@ -102,7 +102,7 @@ export default function Services() {
               {
                 name: "Premium",
                 description: "Luxury vehicles with enhanced comfort and style",
-                features: ["Leather Seats", "Premium Audio", "WiFi Available"]
+                features: ["Leather Seats", "Premium Audio"]
               },
               {
                 name: "Luxury",
