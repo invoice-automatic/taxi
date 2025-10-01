@@ -16,8 +16,8 @@ export default function Header() {
               <Image
                 src="/images/header.png"
                 alt="Logo"
-                width={80}
-                height={80}
+                width={120}
+                height={120}
                 className="object-contain"
                 priority
               />
