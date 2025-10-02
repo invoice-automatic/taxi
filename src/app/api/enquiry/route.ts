@@ -16,11 +16,13 @@ export async function POST(request: Request) {
     }
 
     const {
+      tripType,
       pickup,
       dropoff,
       destination,
       date,
       time,
+      luggage,
       passengers,
       name,
       phone,
@@ -44,6 +46,7 @@ export async function POST(request: Request) {
       if (value) htmlLines.push(`<p><strong>${label}:</strong> ${String(value)}</p>`);
     };
 
+    push('Trip Type', tripType);
     push('Name', name);
     push('Phone', phone);
     push('Email', email);
@@ -53,6 +56,7 @@ export async function POST(request: Request) {
     push('Flight Date', date);
     push('Flight Time', time);
     push('Passengers', passengers);
+    push('Bags', luggage);
     push('Vehicle Type', vehicleType);
     push('Flight Number', flightNumber);
     push('Subject', subject);

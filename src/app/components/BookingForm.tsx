@@ -5,12 +5,14 @@ import { useToast } from './Toast';
 
 export default function BookingForm() {
   const [formData, setFormData] = useState({
+    tripType: 'inbound',
     pickup: '',
     dropoff: '',
     date: '',
     time: '',
     flightNumber: '',
     destination: '',
+    luggage: '',
     passengers: '1',
     name: '',
     phone: '',
@@ -23,8 +25,14 @@ export default function BookingForm() {
 
   const validate = () => {
     const nextErrors: Record<string, string> = {};
-    if (!formData.pickup) nextErrors.pickup = 'Pickup is required';
-    if (!formData.dropoff) nextErrors.dropoff = 'Dropoff is required';
+    // Require different locations based on trip type
+    if (formData.tripType === 'outbound') {
+      if (!formData.pickup) nextErrors.pickup = 'Pickup is required';
+      if (!formData.dropoff) nextErrors.dropoff = 'Airport is required';
+    } else {
+      if (!formData.dropoff) nextErrors.dropoff = 'Airport is required';
+      if (!formData.destination) nextErrors.destination = 'Destination is required';
+    }
     if (!formData.date) nextErrors.date = 'Date is required';
     if (!formData.time) nextErrors.time = 'Time is required';
     if (!formData.name) nextErrors.name = 'Name is required';
@@ -65,12 +73,14 @@ export default function BookingForm() {
       if (!res.ok) throw new Error(await res.text());
       showSuccess('Enquiry sent! We will contact you shortly.');
       setFormData({
+        tripType: 'inbound',
         pickup: '',
         dropoff: '',
         date: '',
         time: '',
         flightNumber: '',
         destination: '',
+        luggage: '',
         passengers: '1',
         name: '',
         phone: '',
@@ -99,8 +109,38 @@ export default function BookingForm() {
 
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Trip Type */}
+            <div className="grid grid-cols-1 gap-4">
+              <div>
+                <span className="block text-sm font-medium text-gray-700 mb-2">Trip type</span>
+                <div className="flex items-center gap-6">
+                  <label className="inline-flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="tripType"
+                      value="inbound"
+                      checked={formData.tripType === 'inbound'}
+                      onChange={handleChange}
+                    />
+                    <span>Inbound (Arrival)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="tripType"
+                      value="outbound"
+                      checked={formData.tripType === 'outbound'}
+                      onChange={handleChange}
+                    />
+                    <span>Outbound (Departure)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Pickup Location */}
+              {formData.tripType === 'outbound' && (
               <div>
                 <label htmlFor="pickup" className="block text-sm font-medium text-gray-700 mb-2">
                   Pickup Location *
@@ -117,11 +157,12 @@ export default function BookingForm() {
                 />
                 {errors.pickup && <p className="mt-1 text-sm text-red-600">{errors.pickup}</p>}
               </div>
+              )}
 
               {/* Airport Selection */}
               <div>
                 <label htmlFor="dropoff" className="block text-sm font-medium text-gray-700 mb-2">
-                  London Airport *
+                  {formData.tripType === 'outbound' ? 'Departure airport *' : 'Arrival airport *'}
                 </label>
                 <select
                   id="dropoff"
@@ -138,6 +179,7 @@ export default function BookingForm() {
                   <option value="Luton (LTN)">Luton (LTN)</option>
                   <option value="London City (LCY)">London City (LCY)</option>
                 </select>
+                {errors.dropoff && <p className="mt-1 text-sm text-red-600">{errors.dropoff}</p>}
               </div>
 
               {/* Flight Date */}
@@ -173,6 +215,26 @@ export default function BookingForm() {
                 />
                 {errors.time && <p className="mt-1 text-sm text-red-600">{errors.time}</p>}
               </div>
+
+              {/* Destination - inbound only */}
+              {formData.tripType === 'inbound' && (
+              <div>
+                <label htmlFor="destination" className="block text-sm font-medium text-gray-700 mb-2">
+                  Destination address *
+                </label>
+                <input
+                  type="text"
+                  id="destination"
+                  name="destination"
+                  required
+                  value={formData.destination}
+                  onChange={handleChange}
+                  placeholder="Enter destination address"
+                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.destination ? 'border-red-500' : 'border-gray-300'}`}
+                />
+                {errors.destination && <p className="mt-1 text-sm text-red-600">{errors.destination}</p>}
+              </div>
+              )}
 
               {/* Flight Number */}
               <div>
@@ -210,20 +272,26 @@ export default function BookingForm() {
                 </select>
               </div>
 
-              {/* Destination */}
+              {/* Number of bags */}
               <div>
-                <label htmlFor="destination" className="block text-sm font-medium text-gray-700 mb-2">
-                  Destination
+                <label htmlFor="luggage" className="block text-sm font-medium text-gray-700 mb-2">
+                  Number of bags
                 </label>
-                <input
-                  type="text"
-                  id="destination"
-                  name="destination"
-                  value={formData.destination}
+                <select
+                  id="luggage"
+                  name="luggage"
+                  value={formData.luggage}
                   onChange={handleChange}
-                  placeholder="Enter destination address"
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                />
+                >
+                  <option value="">Select</option>
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5+">5+</option>
+                </select>
               </div>
 
               {/* Vehicle Type */}
