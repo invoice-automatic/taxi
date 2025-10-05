@@ -8,16 +8,7 @@ export default function Footer() {
           {/* Company Info */}
           <div className="lg:col-span-2">
             <div className="flex items-center mb-4">
-              <div className="flex-shrink-0">
-                <Image
-                  src="/images/logo.png"
-                  alt="TaxiGo Logo"
-                  width={80}
-                  height={80}
-                  className="w-16 h-16 object-contain"
-                />
-              </div>
-              <div className="ml-3">
+              <div className="">
                 <h3 className="text-2xl font-bold">London Airport Transfers</h3>
                 <p className="text-sm text-gray-400">Reliable & Professional</p>
               </div>
@@ -32,10 +23,8 @@ export default function Footer() {
           <div>
             <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
             <ul className="space-y-2">
-              <li><a href="#home" className="text-gray-300 hover:text-blue-400 transition-colors">Home</a></li>
               <li><a href="#services" className="text-gray-300 hover:text-blue-400 transition-colors">Services</a></li>
-              <li><a href="#enquiry" className="text-gray-300 hover:text-blue-400 transition-colors">Make an Enquiry</a></li>
-              <li><a href="#about" className="text-gray-300 hover:text-blue-400 transition-colors">About Us</a></li>
+              <li><a href="#quote-form" className="text-gray-300 hover:text-blue-400 transition-colors">Make an Enquiry</a></li>
               <li><a href="#contact" className="text-gray-300 hover:text-blue-400 transition-colors">Contact</a></li>
             </ul>
           </div>

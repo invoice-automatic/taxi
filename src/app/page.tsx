@@ -1,8 +1,7 @@
 import Header from './components/Header';
 import Hero from './components/Hero';
+import Booking from './components/Booking';
 import Services from './components/Services';
-import About from './components/About';
-import BookingForm from './components/BookingForm';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 
@@ -11,9 +10,8 @@ export default function Home() {
     <div className="min-h-screen bg-white">
       <Header />
       <Hero />
+      <Booking />
       <Services />
-      <About />
-      <BookingForm />
       <Contact />
       <Footer />
     </div>
