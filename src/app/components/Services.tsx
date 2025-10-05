@@ -1,140 +1,179 @@
+"use client"
+
 export default function Services() {
   const services = [
     {
-      icon: (
-        <svg className="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      ),
+      icon: '🕒',
       title: "24/7 Airport Service",
-      description: "Round-the-clock airport transfers to meet all flight schedules, including early morning and late night departures."
+      description: "Round-the-clock airport transfers to meet all flight schedules, including early morning and late night arrivals and departures."
     },
     {
-      icon: (
-        <svg className="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-      ),
+      icon: '🛡️',
       title: "Safe & Secure",
-      description: "Professional drivers with clean records and well-maintained vehicles for your safety."
+      description: "Fully licensed professional drivers with enhanced DBS checks and regularly maintained vehicles for your complete peace of mind."
     },
     {
-      icon: (
-        <svg className="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-      ),
+      icon: '⏱️',
       title: "Punctual & Reliable",
-      description: "On-time airport transfers with real-time flight tracking to ensure you never miss your flight."
+      description: "Real-time flight tracking ensures we're always on time. Free waiting time included for all airport pickups."
     },
     {
-      icon: (
-        <svg className="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-        </svg>
-      ),
+      icon: '⭐',
       title: "Luxury Vehicles",
-      description: "Premium vehicles with spacious interiors, air conditioning, and complimentary refreshments for your comfort."
+      description: "Premium executive vehicles with spacious leather interiors, climate control, and complimentary refreshments."
     },
     {
-      icon: (
-        <svg className="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-        </svg>
-      ),
+      icon: '💷',
       title: "Fixed Airport Rates",
-      description: "Transparent, fixed pricing for all London airports with no hidden fees or surge pricing."
+      description: "Transparent, all-inclusive pricing with no hidden charges. Your quote is guaranteed with no surge pricing."
     },
     {
-      icon: (
-        <svg className="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-        </svg>
-      ),
+      icon: '👋',
       title: "Meet & Greet Service",
-      description: "Professional meet & greet service at arrivals with name boards and assistance with luggage."
+      description: "Professional meet & greet in arrivals with name boards, luggage assistance, and flight monitoring included."
+    }
+  ];
+
+  const vehicles = [
+    {
+      name: "Standard Sedan",
+      capacity: "Up to 4 passengers",
+      luggage: "2 suitcases + hand luggage",
+      description: "Perfect for couples and small groups",
+      features: ["Air Conditioning", "GPS Tracking", "Complimentary Water"]
+    },
+    {
+      name: "Estate Car",
+      capacity: "Up to 4 passengers",
+      luggage: "4 suitcases + hand luggage", 
+      description: "Extra space for larger luggage",
+      features: ["Spacious Boot", "Child Seats Available", "Phone Chargers"]
+    },
+    {
+      name: "Executive Luxury",
+      capacity: "Up to 3 passengers",
+      luggage: "3 suitcases + hand luggage",
+      description: "Premium comfort for business travel",
+      features: ["Leather Interior", "Premium Audio", "WiFi Available"]
+    },
+    {
+      name: "People Carrier",
+      capacity: "Up to 7 passengers",
+      luggage: "6 suitcases + hand luggage",
+      description: "Ideal for families and groups",
+      features: ["7 Seats", "Extra Legroom", "DVD Entertainment"]
     }
   ];
 
   return (
-    <section id="services" className="py-16 bg-white">
+    <section id="services" className="py-20 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Services Header */}
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Why Choose London Airport Transfers?
+          <div className="inline-flex items-center gap-2 mb-4 px-4 py-2 bg-[#FAB120]/20 backdrop-blur-sm rounded-full border border-[#FAB120]/30">
+            <span className="text-sm font-medium text-gray-700">Premium Services</span>
+          </div>
+          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+            Why Choose Our Service?
           </h2>
-          <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-            We provide exceptional airport transfer services with a focus on punctuality, comfort, and professional service.
+          <div className="w-20 h-1 bg-[#FAB120] rounded-full mx-auto mb-6"></div>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            Experience the difference with London's most reliable airport transfer service. 
+            We combine luxury, reliability, and exceptional customer care.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* Services Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
           {services.map((service, index) => (
             <div
               key={index}
-              className="bg-gray-50 rounded-xl p-8 text-center hover:shadow-lg transition-shadow duration-300"
+              className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:transform hover:-translate-y-2 border border-gray-100"
             >
-              <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-[#FAB120] to-[#e09e1d] rounded-2xl flex items-center justify-center text-2xl mb-6 mx-auto">
                 {service.icon}
               </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-3">
+              <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">
                 {service.title}
               </h3>
-              <p className="text-gray-600">
+              <p className="text-gray-600 text-lg leading-relaxed text-center">
                 {service.description}
               </p>
             </div>
           ))}
         </div>
 
-        {/* Vehicle Types Section */}
-        <div className="mt-20">
-          <h3 className="text-2xl md:text-3xl font-bold text-gray-900 text-center mb-12">
-            Our Vehicle Fleet
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                name: "Standard",
-                description: "Comfortable 4-seater cars perfect for airport transfers",
-                features: ["Air Conditioning", "GPS Navigation", "Clean Interior"]
-              },
-              {
-                name: "Premium",
-                description: "Luxury vehicles with enhanced comfort and style",
-                features: ["Leather Seats", "Premium Audio"]
-              },
-              {
-                name: "Luxury",
-                description: "High-end vehicles for executive airport transfers",
-                features: ["Executive Class", "Chauffeur Service", "Complimentary Water"]
-              },
-              {
-                name: "Minivan",
-                description: "Spacious vehicles for groups and families",
-                features: ["7 Seats", "Extra Luggage Space", "Child Seats Available"]
-              }
-            ].map((vehicle, index) => (
+        {/* Vehicle Fleet Section */}
+        <div className="bg-white rounded-3xl shadow-xl p-12 border border-gray-200">
+          <div className="text-center mb-16">
+            <h3 className="text-4xl font-bold text-gray-900 mb-6">
+              Our Vehicle Fleet
+            </h3>
+            <div className="w-20 h-1 bg-[#FAB120] rounded-full mx-auto mb-6"></div>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Choose from our modern, well-maintained fleet designed for comfort and reliability
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {vehicles.map((vehicle, index) => (
               <div
                 key={index}
-                className="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-shadow duration-300"
+                className="bg-gradient-to-br from-gray-50 to-white rounded-2xl p-8 shadow-lg border border-gray-200 hover:shadow-xl transition-all duration-300"
               >
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg className="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.22.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
-                    </svg>
+                <div className="flex items-start justify-between mb-6">
+                  <div>
+                    <h4 className="text-2xl font-bold text-gray-900 mb-2">
+                      {vehicle.name}
+                    </h4>
+                    <p className="text-gray-600 text-lg mb-4">
+                      {vehicle.description}
+                    </p>
                   </div>
-                  <h4 className="text-lg font-semibold text-gray-900 mb-2">{vehicle.name}</h4>
-                  <p className="text-sm text-gray-600 mb-4">{vehicle.description}</p>
-                  <ul className="text-sm text-gray-500 space-y-1">
+                  <div className="w-12 h-12 bg-[#FAB120] rounded-full flex items-center justify-center text-white text-xl">
+                    🚗
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4 mb-6">
+                  <div className="text-center bg-blue-50 rounded-xl py-3">
+                    <div className="text-sm text-gray-600 mb-1">Capacity</div>
+                    <div className="font-semibold text-gray-900">{vehicle.capacity}</div>
+                  </div>
+                  <div className="text-center bg-green-50 rounded-xl py-3">
+                    <div className="text-sm text-gray-600 mb-1">Luggage</div>
+                    <div className="font-semibold text-gray-900">{vehicle.luggage}</div>
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-200 pt-6">
+                  <h5 className="font-semibold text-gray-900 mb-3">Features:</h5>
+                  <div className="flex flex-wrap gap-2">
                     {vehicle.features.map((feature, featureIndex) => (
-                      <li key={featureIndex}>• {feature}</li>
+                      <span
+                        key={featureIndex}
+                        className="inline-flex items-center px-3 py-1 rounded-full bg-[#FAB120]/10 text-gray-700 text-sm font-medium"
+                      >
+                        ✓ {feature}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
                 </div>
               </div>
             ))}
+          </div>
+
+          {/* Call to Action */}
+          <div className="text-center mt-12 pt-8 border-t border-gray-200">
+            <p className="text-lg text-gray-600 mb-6">
+              Not sure which vehicle is right for you?
+            </p>
+            <button
+              onClick={() => document.getElementById('quote-form')?.scrollIntoView({ behavior: 'smooth' })}
+              className="bg-[#FAB120] hover:bg-[#e09e1d] text-gray-900 font-bold text-lg px-8 py-4 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105"
+            >
+              🚕 Get Personalized Recommendation
+            </button>
           </div>
         </div>
       </div>

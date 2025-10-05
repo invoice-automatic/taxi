@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Nunito, Nunito_Sans } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const nunitoSans = Nunito_Sans({
+  variable: "--font-nunito-sans",
   subsets: ["latin"],
 });
 
@@ -21,12 +21,14 @@ export const metadata: Metadata = {
   viewport: "width=device-width, initial-scale=1",
   icons: {
     icon: [
-      { url: "/images/header.png", sizes: "16x16", type: "image/png" },
-      { url: "/images/header.png", sizes: "32x32", type: "image/png" }
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/images/header.png", sizes: "32x32", type: "image/png" },
+      { url: "/images/header.png", sizes: "16x16", type: "image/png" }
     ],
-    shortcut: "/images/header.png",
-    apple: [{ url: "/images/header.png", sizes: "180x180", type: "image/png" }],
+    shortcut: "/favicon.ico",
+    apple: "/images/header.png",
   },
+  manifest: "/site.webmanifest",
 };
 
 export default function RootLayout({
@@ -35,10 +37,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" className={`${nunito.variable} ${nunitoSans.variable}`}>
+      <head>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/images/header.png" type="image/png" sizes="32x32" />
+        <link rel="icon" href="/images/header.png" type="image/png" sizes="16x16" />
+        <link rel="apple-touch-icon" href="/images/header.png" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+      </head>
+      <body className="antialiased font-sans">
         <Providers>
           {children}
         </Providers>

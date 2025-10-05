@@ -1,68 +1,108 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useToast } from './Toast';
+import { validatePostcode, getAddressSuggestions, AddressData } from '../utils/postcodeValidation';
 
 export default function BookingForm() {
+  interface PostcodeValidation {
+    valid: boolean;
+    error?: string;
+  }
   const [formData, setFormData] = useState({
-    tripType: 'inbound',
     pickup: '',
     dropoff: '',
     date: '',
     time: '',
     flightNumber: '',
-    destination: '',
-    luggage: '',
     passengers: '1',
+    handcarry: '0',
+    suitcase: '0',
     name: '',
     phone: '',
     email: '',
-    vehicleType: 'standard'
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { showSuccess, showError } = useToast();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [postcodeValidation, setPostcodeValidation] = useState<{
+    pickup: PostcodeValidation;
+  }>({
+    pickup: { valid: false }
+  });
+  const [suggestions, setSuggestions] = useState<AddressData[]>([]);
+  const [isValidating, setIsValidating] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Postcode validation for pickup
+  useEffect(() => {
+    if (!isMounted || !formData.pickup || formData.pickup.length < 3) return;
+
+    const timeoutId = setTimeout(async () => {
+      setIsValidating(true);
+      const result = await validatePostcode(formData.pickup);
+      setPostcodeValidation({ pickup: result });
+      setIsValidating(false);
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [formData.pickup, isMounted]);
+
+  // Address suggestions
+  const handleAddressInput = async (value: string) => {
+    if (value.length >= 3) {
+      const addressSuggestions = await getAddressSuggestions(value);
+      setSuggestions(addressSuggestions);
+    } else {
+      setSuggestions([]);
+    }
+  };
 
   const validate = () => {
     const nextErrors: Record<string, string> = {};
-    // Require different locations based on trip type
-    if (formData.tripType === 'outbound') {
-      if (!formData.pickup) nextErrors.pickup = 'Pickup is required';
-      if (!formData.dropoff) nextErrors.dropoff = 'Airport is required';
-    } else {
-      if (!formData.dropoff) nextErrors.dropoff = 'Airport is required';
-      if (!formData.destination) nextErrors.destination = 'Destination is required';
-    }
+    if (!formData.pickup) nextErrors.pickup = 'Pickup address is required';
+    if (!formData.dropoff) nextErrors.dropoff = 'Dropoff address is required';
     if (!formData.date) nextErrors.date = 'Date is required';
     if (!formData.time) nextErrors.time = 'Time is required';
     if (!formData.name) nextErrors.name = 'Name is required';
-    if (!formData.phone) nextErrors.phone = 'Phone is required';
+    if (!formData.phone) nextErrors.phone = 'Phone number is required';
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value
-    });
+    setFormData(prev => ({ ...prev, [name]: value }));
+    
     if (errors[name]) {
-      setErrors(prev => {
-        const next = { ...prev } as Record<string, string>;
-        delete next[name];
-        return next;
-      });
+      setErrors(prev => ({ ...prev, [name]: '' }));
     }
+
+    if (name === 'pickup') {
+      handleAddressInput(value);
+    }
+  };
+
+  const handleSuggestionClick = (suggestion: AddressData) => {
+    // Use line_1 as the main address
+    const fullAddress = `${suggestion.line_1}${suggestion.line_2 ? ', ' + suggestion.line_2 : ''}${suggestion.line_3 ? ', ' + suggestion.line_3 : ''}`;
+    setFormData(prev => ({ ...prev, pickup: fullAddress }));
+    setSuggestions([]);
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (isSubmitting) return;
+    
     if (!validate()) {
-      showError('Please fix the highlighted fields.');
+      showError('Please fill in all required fields.');
       return;
     }
+
     setIsSubmitting(true);
     try {
       const res = await fetch('/api/enquiry', {
@@ -70,318 +110,258 @@ export default function BookingForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-      if (!res.ok) throw new Error(await res.text());
-      showSuccess('Enquiry sent! We will contact you shortly.');
+      
+      if (!res.ok) throw new Error('Failed to send enquiry');
+      
+      showSuccess('Enquiry sent! We will contact you shortly with your quote.');
       setFormData({
-        tripType: 'inbound',
         pickup: '',
         dropoff: '',
         date: '',
         time: '',
         flightNumber: '',
-        destination: '',
-        luggage: '',
         passengers: '1',
+        handcarry: '0',
+        suitcase: '0',
         name: '',
         phone: '',
         email: '',
-        vehicleType: 'standard'
       });
       setErrors({});
+      setSuggestions([]);
     } catch (err) {
-      showError('Sorry, something went wrong sending your enquiry. Please try again later.');
+      showError('Sorry, something went wrong. Please try again or call us directly.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  if (!isMounted) {
+    return <div className="animate-pulse space-y-4">Loading form...</div>;
+  }
+
   return (
-    <section id="enquiry" className="py-16 bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            Make an Enquiry
-          </h2>
-          <p className="text-lg text-gray-600">
-            Tell us your trip details and we’ll get back with a quote.
-          </p>
+    <form onSubmit={handleSubmit} className="space-y-6">
+
+      {/* Pickup Address */}
+      <div className="relative">
+        <label className="block text-sm font-semibold text-gray-800 mb-2">
+          📍 Pickup Address *
+        </label>
+        <div className="relative">
+          <input
+            type="text"
+            name="pickup"
+            required
+            value={formData.pickup}
+            onChange={handleChange}
+            placeholder="Enter pickup address..."
+            className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 text-gray-900 bg-white ${
+              errors.pickup ? 'border-red-400' : postcodeValidation.pickup.valid ? 'border-green-400' : 'border-gray-300'
+            }`}
+          />
+          {isValidating && (
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+              <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#FAB120] border-t-transparent"></div>
+            </div>
+          )}
         </div>
-
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Trip Type */}
-            <div className="grid grid-cols-1 gap-4">
-              <div>
-                <span className="block text-sm font-medium text-gray-700 mb-2">Trip type</span>
-                <div className="flex items-center gap-6">
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="tripType"
-                      value="inbound"
-                      checked={formData.tripType === 'inbound'}
-                      onChange={handleChange}
-                    />
-                    <span>Inbound (Arrival)</span>
-                  </label>
-                  <label className="inline-flex items-center gap-2">
-                    <input
-                      type="radio"
-                      name="tripType"
-                      value="outbound"
-                      checked={formData.tripType === 'outbound'}
-                      onChange={handleChange}
-                    />
-                    <span>Outbound (Departure)</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Pickup Location */}
-              {formData.tripType === 'outbound' && (
-              <div>
-                <label htmlFor="pickup" className="block text-sm font-medium text-gray-700 mb-2">
-                  Pickup Location *
-                </label>
-                <input
-                  type="text"
-                  id="pickup"
-                  name="pickup"
-                  required
-                  value={formData.pickup}
-                  onChange={handleChange}
-                  placeholder="Enter pickup address or hotel name"
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.pickup ? 'border-red-500' : 'border-gray-300'}`}
-                />
-                {errors.pickup && <p className="mt-1 text-sm text-red-600">{errors.pickup}</p>}
-              </div>
-              )}
-
-              {/* Airport Selection */}
-              <div>
-                <label htmlFor="dropoff" className="block text-sm font-medium text-gray-700 mb-2">
-                  {formData.tripType === 'outbound' ? 'Departure airport *' : 'Arrival airport *'}
-                </label>
-                <select
-                  id="dropoff"
-                  name="dropoff"
-                  required
-                  value={formData.dropoff}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.dropoff ? 'border-red-500' : 'border-gray-300'}`}
-                >
-                  <option value="">Select Airport</option>
-                  <option value="Heathrow (LHR)">Heathrow (LHR)</option>
-                  <option value="Gatwick (LGW)">Gatwick (LGW)</option>
-                  <option value="Stansted (STN)">Stansted (STN)</option>
-                  <option value="Luton (LTN)">Luton (LTN)</option>
-                  <option value="London City (LCY)">London City (LCY)</option>
-                </select>
-                {errors.dropoff && <p className="mt-1 text-sm text-red-600">{errors.dropoff}</p>}
-              </div>
-
-              {/* Flight Date */}
-              <div>
-                <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-2">
-                  Flight Date *
-                </label>
-                <input
-                  type="date"
-                  id="date"
-                  name="date"
-                  required
-                  value={formData.date}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.date ? 'border-red-500' : 'border-gray-300'}`}
-                />
-                {errors.date && <p className="mt-1 text-sm text-red-600">{errors.date}</p>}
-              </div>
-
-              {/* Flight Time */}
-              <div>
-                <label htmlFor="time" className="block text-sm font-medium text-gray-700 mb-2">
-                  Flight Time *
-                </label>
-                <input
-                  type="time"
-                  id="time"
-                  name="time"
-                  required
-                  value={formData.time}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.time ? 'border-red-500' : 'border-gray-300'}`}
-                />
-                {errors.time && <p className="mt-1 text-sm text-red-600">{errors.time}</p>}
-              </div>
-
-              {/* Destination - inbound only */}
-              {formData.tripType === 'inbound' && (
-              <div>
-                <label htmlFor="destination" className="block text-sm font-medium text-gray-700 mb-2">
-                  Destination address *
-                </label>
-                <input
-                  type="text"
-                  id="destination"
-                  name="destination"
-                  required
-                  value={formData.destination}
-                  onChange={handleChange}
-                  placeholder="Enter destination address"
-                  className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.destination ? 'border-red-500' : 'border-gray-300'}`}
-                />
-                {errors.destination && <p className="mt-1 text-sm text-red-600">{errors.destination}</p>}
-              </div>
-              )}
-
-              {/* Flight Number */}
-              <div>
-                <label htmlFor="flightNumber" className="block text-sm font-medium text-gray-700 mb-2">
-                  Flight Number
-                </label>
-                <input
-                  type="text"
-                  id="flightNumber"
-                  name="flightNumber"
-                  value={formData.flightNumber}
-                  onChange={handleChange}
-                  placeholder="e.g., BA123"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                />
-              </div>
-
-              {/* Passengers */}
-              <div>
-                <label htmlFor="passengers" className="block text-sm font-medium text-gray-700 mb-2">
-                  Number of Passengers
-                </label>
-                <select
-                  id="passengers"
-                  name="passengers"
-                  value={formData.passengers}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                >
-                  <option value="1">1 Passenger</option>
-                  <option value="2">2 Passengers</option>
-                  <option value="3">3 Passengers</option>
-                  <option value="4">4 Passengers</option>
-                  <option value="5">5+ Passengers</option>
-                </select>
-              </div>
-
-              {/* Number of bags */}
-              <div>
-                <label htmlFor="luggage" className="block text-sm font-medium text-gray-700 mb-2">
-                  Number of bags
-                </label>
-                <select
-                  id="luggage"
-                  name="luggage"
-                  value={formData.luggage}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                >
-                  <option value="">Select</option>
-                  <option value="0">0</option>
-                  <option value="1">1</option>
-                  <option value="2">2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5+">5+</option>
-                </select>
-              </div>
-
-              {/* Vehicle Type */}
-              <div>
-                <label htmlFor="vehicleType" className="block text-sm font-medium text-gray-700 mb-2">
-                  Vehicle Type
-                </label>
-                <select
-                  id="vehicleType"
-                  name="vehicleType"
-                  value={formData.vehicleType}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                >
-                  <option value="standard">Standard</option>
-                  <option value="premium">Premium</option>
-                  <option value="luxury">Luxury</option>
-                  <option value="minivan">Minivan</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Contact Information */}
-            <div className="border-t pt-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Information</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                    Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Your full name"
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.name ? 'border-red-500' : 'border-gray-300'}`}
-                  />
-                  {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
-                </div>
-
-                <div>
-                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-                    Phone Number *
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    required
-                    value={formData.phone}
-                    onChange={handleChange}
-                    placeholder="Your phone number"
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.phone ? 'border-red-500' : 'border-gray-300'}`}
-                  />
-                  {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
-                </div>
-
-                <div className="md:col-span-2">
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Your email address"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <div className="text-center pt-6">
-                <button
-                type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-12 py-4 rounded-lg font-semibold text-lg transition-colors shadow-lg hover:shadow-xl"
-              disabled={isSubmitting}
+        {errors.pickup && <p className="text-red-500 text-sm mt-1">{errors.pickup}</p>}
+        
+        {suggestions.length > 0 && (
+          <div className="absolute z-10 w-full mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-xl max-h-40 overflow-y-auto">
+            {suggestions.map((suggestion, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => handleSuggestionClick(suggestion)}
+                className="w-full px-4 py-3 text-left hover:bg-[#FAB120]/10 border-b border-gray-100 last:border-b-0 transition-colors"
               >
-                {isSubmitting ? 'Sending…' : 'Send Enquiry'}
+                <div className="font-medium text-gray-900">{suggestion.line_1}</div>
+                {suggestion.postcode && <div className="text-sm text-[#022C60]">{suggestion.postcode}</div>}
               </button>
-            </div>
-          </form>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Dropoff Address */}
+      <div>
+        <label className="block text-sm font-semibold text-gray-800 mb-2">
+          🎯 Dropoff Address *
+        </label>
+        <input
+          type="text"
+          name="dropoff"
+          required
+          value={formData.dropoff}
+          onChange={handleChange}
+          placeholder="Enter destination..."
+          className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 text-gray-900 bg-white ${
+            errors.dropoff ? 'border-red-400' : 'border-gray-300'
+          }`}
+        />
+        {errors.dropoff && <p className="text-red-500 text-sm mt-1">{errors.dropoff}</p>}
+      </div>
+
+      {/* Trip Details */}
+      <div className="grid grid-cols-3 gap-4">
+        <div>
+          <label className="block text-sm font-semibold text-gray-800 mb-2">👥 Persons</label>
+          <select
+            name="passengers"
+            value={formData.passengers}
+            onChange={handleChange}
+            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200"
+          >
+            {[1,2,3,4,5,6,7,8].map(num => (
+              <option key={num} value={num}>{num}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm font-semibold text-gray-800 mb-2">🎒 Handcarry</label>
+          <select
+            name="handcarry"
+            value={formData.handcarry}
+            onChange={handleChange}
+            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200"
+          >
+            {[0,1,2,3,4].map(num => (
+              <option key={num} value={num}>{num}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm font-semibold text-gray-800 mb-2">💼 Suitcase</label>
+          <select
+            name="suitcase"
+            value={formData.suitcase}
+            onChange={handleChange}
+            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200"
+          >
+            {[0,1,2,3,4].map(num => (
+              <option key={num} value={num}>{num}</option>
+            ))}
+          </select>
         </div>
       </div>
-    </section>
+
+      {/* Date & Time */}
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-semibold text-gray-800 mb-2">📅 Date *</label>
+          <input
+            type="date"
+            name="date"
+            required
+            value={formData.date}
+            onChange={handleChange}
+            className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 ${
+              errors.date ? 'border-red-400' : 'border-gray-300'
+            }`}
+          />
+          {errors.date && <p className="text-red-500 text-sm mt-1">{errors.date}</p>}
+        </div>
+        <div>
+          <label className="block text-sm font-semibold text-gray-800 mb-2">⏰ Time *</label>
+          <input
+            type="time"
+            name="time"
+            required
+            value={formData.time}
+            onChange={handleChange}
+            className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 ${
+              errors.time ? 'border-red-400' : 'border-gray-300'
+            }`}
+          />
+          {errors.time && <p className="text-red-500 text-sm mt-1">{errors.time}</p>}
+        </div>
+      </div>
+
+      {/* Flight Number */}
+      <div>
+        <label className="block text-sm font-semibold text-gray-800 mb-2">
+          ✈️ Flight Number (Optional)
+        </label>
+        <input
+          type="text"
+          name="flightNumber"
+          value={formData.flightNumber}
+          onChange={handleChange}
+          placeholder="e.g., BA123"
+          className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200"
+        />
+      </div>
+
+      {/* Contact Information */}
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-semibold text-gray-800 mb-2">👤 Name *</label>
+          <input
+            type="text"
+            name="name"
+            required
+            value={formData.name}
+            onChange={handleChange}
+            placeholder="Your full name"
+            className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 ${
+              errors.name ? 'border-red-400' : 'border-gray-300'
+            }`}
+          />
+          {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+        </div>
+        <div>
+          <label className="block text-sm font-semibold text-gray-800 mb-2">📞 Phone *</label>
+          <input
+            type="tel"
+            name="phone"
+            required
+            value={formData.phone}
+            onChange={handleChange}
+            placeholder="Your phone number"
+            className={`w-full px-4 py-3 border-2 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 ${
+              errors.phone ? 'border-red-400' : 'border-gray-300'
+            }`}
+          />
+          {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+        </div>
+      </div>
+
+      {/* Email */}
+      <div>
+        <label className="block text-sm font-semibold text-gray-800 mb-2">
+          📧 Email (Optional)
+        </label>
+        <input
+          type="email"
+          name="email"
+          value={formData.email}
+          onChange={handleChange}
+          placeholder="Your email address"
+          className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200"
+        />
+      </div>
+
+      {/* Submit Button */}
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className="w-full bg-[#FAB120] hover:bg-[#e09e1d] text-gray-900 font-bold py-4 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
+      >
+        {isSubmitting ? (
+          <span className="flex items-center justify-center">
+            <div className="animate-spin rounded-full h-5 w-5 border-2 border-gray-900 border-t-transparent mr-2"></div>
+            Sending Enquiry...
+          </span>
+        ) : (
+          '🚕 Get Your Quote Now'
+        )}
+      </button>
+
+      <p className="text-center text-sm text-gray-600">
+        We aim to respond within 15 minutes during business hours
+      </p>
+    </form>
   );
 }
