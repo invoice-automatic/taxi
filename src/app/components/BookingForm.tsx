@@ -54,18 +54,7 @@ export default function BookingForm() {
     setIsMounted(true);
   }, []);
 
-  // Check if pickup location is an airport
-  const checkIfAirport = (address: string): boolean => {
-    if (!address) return false;
-    
-    const airportKeywords = [
-      'airport', 'heathrow', 'gatwick', 'stansted', 'luton', 
-      'london city airport', 'lhr', 'lgw', 'stn', 'ltn', 'lcy'
-    ];
-    
-    const lowerAddress = address.toLowerCase();
-    return airportKeywords.some(keyword => lowerAddress.includes(keyword));
-  };
+
 
   // Postcode validation for both fields
   useEffect(() => {
@@ -88,26 +77,7 @@ export default function BookingForm() {
     return () => clearTimeout(timeoutId);
   }, [formData.pickup, formData.dropoff, isMounted]);
 
-  // Check if pickup is an airport whenever pickup changes
-  useEffect(() => {
-    const airport = checkIfAirport(formData.pickup);
-    setIsAirportPickup(airport);
-    
-    // If it's an airport and flight number is empty, show error
-    if (airport && !formData.flightNumber && errors.flightNumber === undefined) {
-      setErrors(prev => ({
-        ...prev,
-        flightNumber: 'Flight number is required for airport pickups'
-      }));
-    } else if (!airport && errors.flightNumber) {
-      // Remove flight number error if not airport
-      setErrors(prev => {
-        const next = { ...prev };
-        delete next.flightNumber;
-        return next;
-      });
-    }
-  }, [formData.pickup, formData.flightNumber]);
+
 
   // Address suggestions for both fields
  // Address suggestions for both fields
