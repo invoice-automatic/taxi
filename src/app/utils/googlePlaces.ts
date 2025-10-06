@@ -139,4 +139,105 @@ async function fetchSubDestinations(placeId: string): Promise<Array<{ descriptio
   }
 }
 
+// Enhanced function that combines Google Places with postcode lookup
+// Enhanced function that combines Google Places with postcode lookup
+export async function getEnhancedAddressSuggestions(query: string): Promise<Array<{ description: string; place_id: string; type: 'airport' | 'address' | 'establishment' }>> {
+  const normalizedQuery = query.trim();
+  
+  // Check if it's likely a postcode
+  const isLikelyPostcode = /^[A-Z]{1,2}[0-9R][0-9A-Z]? ?[0-9][A-Z]{2}$/i.test(normalizedQuery);
+  
+  const allResults: Array<{ description: string; place_id: string; type: 'airport' | 'address' | 'establishment' }> = [];
 
+  // Strategy 1: If it's a postcode, prioritize postcode lookup first
+  if (isLikelyPostcode) {
+    try {
+      const { getAddressSuggestions } = await import('./postcodeValidation');
+      const postcodeResults = await getAddressSuggestions(normalizedQuery);
+      
+      // Add postcode results first
+      postcodeResults.forEach(address => {
+        const fullAddress = `${address.line_1}${address.line_2 ? ', ' + address.line_2 : ''}${address.line_3 ? ', ' + address.line_3 : ''}`;
+        allResults.push({
+          description: fullAddress,
+          place_id: address.postcode || `postcode_${Date.now()}`,
+          type: 'address'
+        });
+      });
+    } catch (error) {
+      console.warn('Postcode lookup failed:', error);
+    }
+  }
+
+  // Strategy 2: Always try Google Places for additional results
+  try {
+    const googleResults = await autocompletePlaces(normalizedQuery);
+    googleResults.forEach(result => {
+      // Determine type based on content
+      let type: 'airport' | 'address' | 'establishment' = 'address';
+      if (result.description.toLowerCase().includes('airport') || 
+          /(heathrow|gatwick|stansted|luton|london city)/i.test(result.description)) {
+        type = 'airport';
+      } else if (result.description.includes(',') && !result.description.match(/\d/)) {
+        type = 'establishment';
+      }
+      
+      // Check for duplicates before adding
+      const alreadyExists = allResults.some(existing => 
+        existing.description.toLowerCase() === result.description.toLowerCase()
+      );
+      
+      if (!alreadyExists) {
+        allResults.push({ ...result, type });
+      }
+    });
+  } catch (error) {
+    console.warn('Google Places API failed:', error);
+  }
+
+  // Strategy 3: If not a postcode and no results, try postcode lookup as fallback
+  if (!isLikelyPostcode && allResults.length === 0) {
+    try {
+      const { getAddressSuggestions } = await import('./postcodeValidation');
+      const postcodeResults = await getAddressSuggestions(normalizedQuery);
+      
+      postcodeResults.forEach(address => {
+        const fullAddress = `${address.line_1}${address.line_2 ? ', ' + address.line_2 : ''}${address.line_3 ? ', ' + address.line_3 : ''}`;
+        
+        const alreadyExists = allResults.some(existing => 
+          existing.description.toLowerCase() === fullAddress.toLowerCase()
+        );
+        
+        if (!alreadyExists) {
+          allResults.push({
+            description: fullAddress,
+            place_id: address.postcode || `postcode_${Date.now()}`,
+            type: 'address'
+          });
+        }
+      });
+    } catch (error) {
+      console.warn('Postcode lookup failed:', error);
+    }
+  }
+
+  // Simple sorting: addresses first, then airports, then establishments
+  return allResults.sort((a, b) => {
+    const typeOrder = { 'address': 1, 'airport': 2, 'establishment': 3 };
+    return typeOrder[a.type] - typeOrder[b.type];
+  });
+}
+
+// Helper function to check if an address is an airport
+export function isAirportAddress(address: string): boolean {
+  if (!address) return false;
+  
+  const airportKeywords = [
+    'airport', 'heathrow', 'gatwick', 'stansted', 'luton', 
+    'london city airport', 'lhr', 'lgw', 'stn', 'ltn', 'lcy',
+    'terminal', 't1', 't2', 't3', 't4', 't5'
+  ];
+  
+  const lowerAddress = address.toLowerCase();
+  return airportKeywords.some(keyword => lowerAddress.includes(keyword));
+}
