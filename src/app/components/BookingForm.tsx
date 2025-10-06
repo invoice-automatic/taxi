@@ -208,42 +208,48 @@ export default function BookingForm() {
       <div className="grid grid-cols-3 gap-4">
         <div>
           <label className="block text-sm font-semibold text-gray-800 mb-2">👥 Persons</label>
-          <select
+          <input
+            type="number"
             name="passengers"
+            min={1}
+            step={1}
+            inputMode="numeric"
+            pattern="[0-9]*"
             value={formData.passengers}
             onChange={handleChange}
-            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200"
-          >
-            {[1,2,3,4,5,6,7,8].map(num => (
-              <option key={num} value={num}>{num}</option>
-            ))}
-          </select>
+            placeholder="e.g. 3"
+            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 text-gray-900 bg-white"
+          />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-gray-800 mb-2">🎒 Handcarry</label>
-          <select
+          <label className="block text-sm font-semibold text-gray-800 mb-2">🎒 Hand luggage</label>
+          <input
+            type="number"
             name="handcarry"
+            min={0}
+            step={1}
+            inputMode="numeric"
+            pattern="[0-9]*"
             value={formData.handcarry}
             onChange={handleChange}
-            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200"
-          >
-            {[0,1,2,3,4].map(num => (
-              <option key={num} value={num}>{num}</option>
-            ))}
-          </select>
+            placeholder="e.g. 2"
+            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 text-gray-900 bg-white"
+          />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-gray-800 mb-2">💼 Suitcase</label>
-          <select
+          <label className="block text-sm font-semibold text-gray-800 mb-2">💼 Suitcases</label>
+          <input
+            type="number"
             name="suitcase"
+            min={0}
+            step={1}
+            inputMode="numeric"
+            pattern="[0-9]*"
             value={formData.suitcase}
             onChange={handleChange}
-            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200"
-          >
-            {[0,1,2,3,4].map(num => (
-              <option key={num} value={num}>{num}</option>
-            ))}
-          </select>
+            placeholder="e.g. 2"
+            className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-[#FAB120] focus:border-[#FAB120] transition-all duration-200 text-gray-900 bg-white"
+          />
         </div>
       </div>
 
