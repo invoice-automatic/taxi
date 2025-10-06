@@ -14,8 +14,8 @@ export default function Services() {
     },
     {
       icon: '⏱️',
-      title: "Punctual & Reliable",
-      description: "Real-time flight tracking ensures we're always on time. Free waiting time included for all airport pickups."
+      title: "45-Minute Free Waiting Time",
+      description: "Real-time flight tracking ensures we're always on time. Enjoy 45 minutes of free waiting time on all airport pickups."
     },
     {
       icon: '⭐',
@@ -51,7 +51,7 @@ export default function Services() {
     },
     {
       name: "Executive Luxury",
-      capacity: "Up to 3 passengers",
+      capacity: "Up to 4 passengers",
       luggage: "3 suitcases + hand luggage",
       description: "Premium comfort for business travel",
       features: ["Leather Interior", "Premium Audio", "WiFi Available"]
@@ -62,6 +62,13 @@ export default function Services() {
       luggage: "6 suitcases + hand luggage",
       description: "Ideal for families and groups",
       features: ["7 Seats", "Extra Legroom", "DVD Entertainment"]
+    },
+    {
+      name: "Coach",
+      capacity: "Up to 70 passengers",
+      luggage: "Large luggage capacity",
+      description: "Perfect for large groups, tours, and events",
+      features: []
     }
   ];
 
@@ -146,19 +153,7 @@ export default function Services() {
                   </div>
                 </div>
 
-                <div className="border-t border-gray-200 pt-6">
-                  <h5 className="font-semibold text-gray-900 mb-3">Features:</h5>
-                  <div className="flex flex-wrap gap-2">
-                    {vehicle.features.map((feature, featureIndex) => (
-                      <span
-                        key={featureIndex}
-                        className="inline-flex items-center px-3 py-1 rounded-full bg-[#FAB120]/10 text-gray-700 text-sm font-medium"
-                      >
-                        ✓ {feature}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                {/* Features section removed as requested */}
               </div>
             ))}
           </div>
