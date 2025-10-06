@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useToast } from './Toast';
 import { validatePostcode, getAddressSuggestions, AddressData } from '../utils/postcodeValidation';
+import { autocompletePlaces } from '../utils/googlePlaces';
 
 export default function BookingForm() {
   interface PostcodeValidation {
@@ -54,12 +55,42 @@ export default function BookingForm() {
 
   // Address suggestions
   const handleAddressInput = async (value: string) => {
-    if (value.length >= 3) {
-      const addressSuggestions = await getAddressSuggestions(value);
-      setSuggestions(addressSuggestions);
-    } else {
+    if (value.length < 3) {
       setSuggestions([]);
+      return;
     }
+
+    // Normalize UK postcode input (uppercase, single space, auto-insert space if missing)
+    let normalized = value.trim().toUpperCase().replace(/\s+/g, ' ');
+    const compact = normalized.replace(/\s/g, '');
+    const match = compact.match(/^([A-Z]{1,2}[0-9][0-9A-Z]?)([0-9][A-Z]{2})$/);
+    if (match) {
+      normalized = `${match[1]} ${match[2]}`;
+    }
+
+    // Try Google Places first
+    try {
+      const places = await autocompletePlaces(normalized);
+      if (places.length > 0) {
+        setSuggestions(
+          places.map(p => ({
+            line_1: p.description,
+            line_2: '',
+            line_3: '',
+            postcode: '',
+            town_city: '',
+            country: 'UK'
+          }))
+        );
+        return;
+      }
+    } catch (_) {
+      // ignore, fallback below
+    }
+
+    // Fallback to existing provider
+    const addressSuggestions = await getAddressSuggestions(normalized);
+    setSuggestions(addressSuggestions);
   };
 
   const validate = () => {
