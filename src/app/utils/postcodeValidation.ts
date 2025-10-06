@@ -56,12 +56,14 @@ export async function getAddressSuggestions(query: string): Promise<AddressData[
         line_1: suggestion.address || suggestion.text || '',
         line_2: suggestion.locality || '',
         line_3: '',
-        postcode: suggestion.id || cleanQuery, // Some APIs return postcode as ID
+        // Do NOT show API id/key as postcode; leave blank for suggestions
+        postcode: '',
         town_city: suggestion.town_or_city || '',
         country: 'UK'
       }));
-      
-      return addresses.slice(0, 8);
+
+      // Return all suggestions (no client-side slicing)
+      return addresses;
     }
     
     return [];
