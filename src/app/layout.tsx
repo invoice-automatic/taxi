@@ -18,7 +18,6 @@ export const metadata: Metadata = {
   description: "Professional airport transfer service to and from all London airports. Available 24/7 with meet & greet service. Book your transfer now!",
   keywords: "airport transfers, London airports, Heathrow, Gatwick, Stansted, Luton, London City, meet and greet, chauffeur service",
   authors: [{ name: "London Airport Transfers" }],
-  viewport: "width=device-width, initial-scale=1",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -30,6 +29,8 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
 };
+
+export const viewport = "width=device-width, initial-scale=1";
 
 export default function RootLayout({
   children,
