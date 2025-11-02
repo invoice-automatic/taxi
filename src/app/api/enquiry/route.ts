@@ -33,6 +33,42 @@ export async function POST(request: Request) {
       message,
     } = data || {};
 
+    // Use shared Zod schema for server-side validation if possible.
+    try {
+      const { enquirySchema, zodErrorToFieldMap } = await import('../../utils/validation');
+      const parsed = enquirySchema.safeParse(data);
+      if (!parsed.success) {
+        const fieldMap = zodErrorToFieldMap(parsed.error);
+        return NextResponse.json({ errors: fieldMap }, { status: 400 });
+      }
+    } catch (err) {
+      // If Zod isn't available at runtime (not installed), fall back to basic checks
+      const errors: Record<string, string> = {};
+      const requiredFields: Array<[string, any, string]> = [
+        ['pickup', pickup, 'Pickup is required'],
+        ['dropoff', dropoff, 'Dropoff is required'],
+        ['date', date, 'Date is required'],
+        ['time', time, 'Time is required'],
+        ['name', name, 'Name is required'],
+        ['phone', phone, 'Phone is required'],
+        ['email', email, 'Email is required'],
+      ];
+
+      for (const [key, value, msg] of requiredFields) {
+        if (!value || String(value).trim() === '') errors[key] = msg;
+      }
+
+      const emailStr = email ? String(email).trim() : '';
+      const simpleEmailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (emailStr && !simpleEmailRegex.test(emailStr)) {
+        errors.email = 'Invalid email format';
+      }
+
+      if (Object.keys(errors).length > 0) {
+        return NextResponse.json({ errors }, { status: 400 });
+      }
+    }
+
     const toEmail = process.env.CONTACT_TO_EMAIL || 'info@london-airport-transfers.com';
     const resendApiKey = process.env.RESEND_API_KEY;
     const fromEmailResend = process.env.RESEND_FROM_EMAIL || 'no-reply@example.com';
