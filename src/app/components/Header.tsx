@@ -2,12 +2,18 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const pathname = usePathname();
+  const isHomePage = pathname === '/';
 
   useEffect(() => {
+    setIsMounted(true);
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
@@ -16,7 +22,20 @@ export default function Header() {
   }, []);
 
   const scrollToQuote = () => {
-    document.getElementById('quote-form')?.scrollIntoView({ behavior: 'smooth' });
+    if (isHomePage) {
+      document.getElementById('quote-form')?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.location.href = '/#quote-form';
+    }
+  };
+
+  const handleNavClick = (item: string) => {
+    if (isHomePage) {
+      const element = document.getElementById(item.toLowerCase());
+      element?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.location.href = `/#${item.toLowerCase()}`;
+    }
   };
 
   return (
@@ -31,7 +50,7 @@ export default function Header() {
         <div className="flex justify-between items-center py-5">
           {/* Logo */}
           <div className="flex items-center">
-            <div className="flex-shrink-0">
+            <Link href="/" className="flex-shrink-0">
               <Image
                 src={isScrolled ? "/images/header.png" : "/images/colored-logo.png"}
                 alt="London Taxi Services"
@@ -40,24 +59,44 @@ export default function Header() {
                 className="object-contain transition-all duration-300"
                 priority
               />
-            </div>
+            </Link>
           </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-8">
             {/* Navigation Links */}
+            <Link
+              href="/"
+              className={`font-semibold text-lg transition-colors duration-200 ${
+                isScrolled 
+                  ? 'text-slate-800 hover:text-amber-700' 
+                  : 'text-white hover:text-amber-400'
+              }`}
+            >
+              Home
+            </Link>
+            <Link
+              href="/airports"
+              className={`font-semibold text-lg transition-colors duration-200 ${
+                isScrolled 
+                  ? 'text-slate-800 hover:text-amber-700' 
+                  : 'text-white hover:text-amber-400'
+              }`}
+            >
+              Airports
+            </Link>
             {['About', 'Contact'].map((item) => (
-              <a
+              <button
                 key={item}
-                href={`#${item.toLowerCase()}`}
+                onClick={() => handleNavClick(item)}
                 className={`font-semibold text-lg transition-colors duration-200 ${
                   isScrolled 
-                    ? 'text-gray-800 hover:text-[#022C60]' 
-                    : 'text-white hover:text-[#FAB120]'
+                    ? 'text-slate-800 hover:text-amber-700' 
+                    : 'text-white hover:text-amber-400'
                 }`}
               >
                 {item}
-              </a>
+              </button>
             ))}
             
             {/* Phone Number */}
@@ -75,8 +114,8 @@ export default function Header() {
               onClick={scrollToQuote}
               className={`ml-4 px-6 py-3 rounded-lg font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 ${
                 isScrolled
-                  ? 'bg-[#FAB120] hover:bg-[#e09e1d] text-gray-900'
-                  : 'bg-[#FAB120] hover:bg-[#e09e1d] text-gray-900'
+                  ? 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white'
+                  : 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white'
               }`}
             >
               Get Quote
@@ -114,19 +153,43 @@ export default function Header() {
         `}>
           <div className="p-6 space-y-4">
             {/* Navigation Links */}
-            {['Home', 'About', 'Contact'].map((item) => (
-              <a
+            <Link
+              href="/"
+              className={`block font-semibold text-lg py-3 transition-colors duration-200 ${
+                isScrolled
+                  ? 'text-slate-800 hover:text-amber-700'
+                  : 'text-white hover:text-amber-400'
+              }`}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Home
+            </Link>
+            <Link
+              href="/airports"
+              className={`block font-semibold text-lg py-3 transition-colors duration-200 ${
+                isScrolled
+                  ? 'text-slate-800 hover:text-amber-700'
+                  : 'text-white hover:text-amber-400'
+              }`}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Airports
+            </Link>
+            {['About', 'Contact'].map((item) => (
+              <button
                 key={item}
-                href={`#${item.toLowerCase()}`}
-                className={`block font-semibold text-lg py-3 transition-colors duration-200 ${
+                onClick={() => {
+                  handleNavClick(item);
+                  setIsMenuOpen(false);
+                }}
+                className={`block w-full text-left font-semibold text-lg py-3 transition-colors duration-200 ${
                   isScrolled
-                    ? 'text-gray-800 hover:text-[#022C60]'
-                    : 'text-white hover:text-[#FAB120]'
+                    ? 'text-slate-800 hover:text-amber-700'
+                    : 'text-white hover:text-amber-400'
                 }`}
-                onClick={() => setIsMenuOpen(false)}
               >
                 {item}
-              </a>
+              </button>
             ))}
             
             {/* Phone Number */}
@@ -145,7 +208,7 @@ export default function Header() {
                 scrollToQuote();
                 setIsMenuOpen(false);
               }}
-              className="w-full bg-[#FAB120] hover:bg-[#e09e1d] text-gray-900 px-6 py-4 rounded-lg font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl text-center"
+              className="w-full bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800 text-white px-6 py-4 rounded-lg font-semibold text-lg transition-all duration-200 shadow-lg hover:shadow-xl text-center"
             >
               Get Quote
             </button>

@@ -46,7 +46,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/images/header.png" />
         <link rel="shortcut icon" href="/favicon.ico" />
       </head>
-      <body className="antialiased font-sans">
+      <body className="antialiased font-sans" suppressHydrationWarning>
         <Providers>
           {children}
         </Providers>

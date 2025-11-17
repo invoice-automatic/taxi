@@ -77,13 +77,13 @@ export default function Services() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Services Header */}
         <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 mb-4 px-4 py-2 bg-[#FAB120]/20 backdrop-blur-sm rounded-full border border-[#FAB120]/30">
-            <span className="text-sm font-medium text-gray-700">Premium Services</span>
+          <div className="inline-flex items-center gap-2 mb-4 px-5 py-2 bg-gradient-to-r from-slate-800 to-slate-900 rounded-full border border-amber-600/30">
+            <span className="text-sm font-medium text-amber-100">Premium Services</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
             Why Choose Our Service?
           </h2>
-          <div className="w-20 h-1 bg-[#FAB120] rounded-full mx-auto mb-6"></div>
+          <div className="w-20 h-1 bg-gradient-to-r from-amber-600 to-amber-700 rounded-full mx-auto mb-6"></div>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
             Experience the difference with London's most reliable airport transfer service. 
             We combine luxury, reliability, and exceptional customer care.
@@ -95,9 +95,9 @@ export default function Services() {
           {services.map((service, index) => (
             <div
               key={index}
-              className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:transform hover:-translate-y-2 border border-gray-100"
+              className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300 hover:transform hover:-translate-y-2 border border-slate-200"
             >
-              <div className="w-16 h-16 bg-gradient-to-br from-[#FAB120] to-[#e09e1d] rounded-2xl flex items-center justify-center text-2xl mb-6 mx-auto">
+              <div className="w-16 h-16 bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl flex items-center justify-center text-2xl mb-6 mx-auto shadow-lg">
                 {service.icon}
               </div>
               <h3 className="text-2xl font-bold text-gray-900 mb-4 text-center">
